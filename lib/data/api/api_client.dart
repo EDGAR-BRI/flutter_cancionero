@@ -22,8 +22,9 @@ class ApiClient {
     String path, {
     Map<String, String>? query,
   }) async {
+    final uri = _uri(path, query);
     final response = await _http
-        .get(_uri(path, query), headers: const {'Accept': 'application/json'})
+        .get(uri, headers: const {'Accept': 'application/json'})
         .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -42,8 +43,9 @@ class ApiClient {
     String path, {
     Map<String, String>? query,
   }) async {
+    final uri = _uri(path, query);
     final response = await _http
-        .get(_uri(path, query), headers: const {'Accept': 'application/json'})
+        .get(uri, headers: const {'Accept': 'application/json'})
         .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
 
     if (response.statusCode < 200 || response.statusCode >= 300) {

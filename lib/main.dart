@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'app_dependencies.dart';
 import 'data/local/cache_store.dart';
+import 'data/repositories/misas_repository.dart';
+import 'data/repositories/songs_repository.dart';
 import 'providers/misas_provider.dart';
 import 'providers/songs_provider.dart';
 import 'theme/app_theme.dart';
@@ -25,6 +27,8 @@ class MiCancioneroApp extends StatelessWidget {
 
     return MultiProvider(
       providers: [
+        Provider<SongsRepository>.value(value: deps.songsRepository),
+        Provider<MisasRepository>.value(value: deps.misasRepository),
         ChangeNotifierProvider(
           create: (_) => SongsProvider(repository: deps.songsRepository),
         ),

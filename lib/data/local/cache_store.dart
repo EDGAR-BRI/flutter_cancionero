@@ -31,6 +31,8 @@ abstract class CacheStore {
 
   List<Map<String, dynamic>>? readJsonList(String key);
   Future<void> writeJsonList(String key, List<Map<String, dynamic>> value);
+  Map<String, dynamic>? readJsonObject(String key);
+  Future<void> writeJsonObject(String key, Map<String, dynamic> value);
   String? readString(String key);
 }
 
@@ -59,6 +61,24 @@ class HiveCacheStore extends CacheStore {
     String key,
     List<Map<String, dynamic>> value,
   ) async {
+    await _box.put(key, jsonEncode(value));
+    await _box.put('${key}__ts', DateTime.now().toIso8601String());
+  }
+
+  @override
+  Map<String, dynamic>? readJsonObject(String key) {
+    final raw = _box.get(key);
+    if (raw is String && raw.isNotEmpty) {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return decoded.cast<String, dynamic>();
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> writeJsonObject(String key, Map<String, dynamic> value) async {
     await _box.put(key, jsonEncode(value));
     await _box.put('${key}__ts', DateTime.now().toIso8601String());
   }
@@ -93,6 +113,24 @@ class MemoryCacheStore extends CacheStore {
     String key,
     List<Map<String, dynamic>> value,
   ) async {
+    _map[key] = jsonEncode(value);
+    _map['${key}__ts'] = DateTime.now().toIso8601String();
+  }
+
+  @override
+  Map<String, dynamic>? readJsonObject(String key) {
+    final raw = _map[key];
+    if (raw is String && raw.isNotEmpty) {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return decoded.cast<String, dynamic>();
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> writeJsonObject(String key, Map<String, dynamic> value) async {
     _map[key] = jsonEncode(value);
     _map['${key}__ts'] = DateTime.now().toIso8601String();
   }

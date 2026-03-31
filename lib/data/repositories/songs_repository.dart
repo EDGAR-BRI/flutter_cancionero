@@ -14,6 +14,8 @@ class SongsRepository {
 
   static const _cacheKey = 'songs_v1';
 
+  static String _detailCacheKey(String id) => 'song_detail_v1__$id';
+
   List<Song> getCachedSongs() {
     final cached = _cache.readJsonList(_cacheKey);
     if (cached == null) return const [];
@@ -29,5 +31,17 @@ class SongsRepository {
 
     await _cache.writeJsonList(_cacheKey, maps);
     return maps.map(Song.fromJson).toList(growable: false);
+  }
+
+  Song? getCachedSongDetail(String id) {
+    final cached = _cache.readJsonObject(_detailCacheKey(id));
+    if (cached == null) return null;
+    return Song.fromJson(cached);
+  }
+
+  Future<Song> fetchSongDetail(String id) async {
+    final json = await _api.getJsonObject('/songs/$id');
+    await _cache.writeJsonObject(_detailCacheKey(id), json);
+    return Song.fromJson(json);
   }
 }

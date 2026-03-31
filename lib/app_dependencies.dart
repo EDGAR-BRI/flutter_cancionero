@@ -48,4 +48,12 @@ class _NoopApiClient extends ApiClient {
   }) async {
     return const [];
   }
+
+  @override
+  Future<Map<String, dynamic>> getJsonObject(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    return const <String, dynamic>{};
+  }
 }
