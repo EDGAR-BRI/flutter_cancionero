@@ -1,22 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'app_dependencies.dart';
+import 'data/local/cache_store.dart';
+import 'providers/misas_provider.dart';
+import 'providers/songs_provider.dart';
 import 'theme/app_theme.dart';
 import 'ui/app_shell.dart';
 
-void main() {
-  runApp(const MiCancioneroApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await CacheStore.initHive();
+  runApp(MiCancioneroApp(dependencies: AppDependencies.production()));
 }
 
 class MiCancioneroApp extends StatelessWidget {
-  const MiCancioneroApp({super.key});
+  const MiCancioneroApp({super.key, this.dependencies});
+
+  final AppDependencies? dependencies;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Mi Cancionero',
-      theme: AppTheme.dark,
-      home: const AppShell(),
+    final deps = dependencies ?? AppDependencies.production();
+
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => SongsProvider(repository: deps.songsRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MisasProvider(repository: deps.misasRepository),
+        ),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Mi Cancionero',
+        theme: AppTheme.dark,
+        home: const AppShell(),
+      ),
     );
   }
 }

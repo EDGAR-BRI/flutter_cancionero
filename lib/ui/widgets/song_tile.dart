@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/song.dart';
 import '../../theme/app_colors.dart';
+import '../screens/song_detail_screen.dart';
 
 class SongTile extends StatelessWidget {
   const SongTile({super.key, required this.song});
@@ -13,11 +14,8 @@ class SongTile extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Abrir: ${song.title}'),
-            backgroundColor: AppColors.bgSecondary,
-          ),
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => SongDetailScreen(song: song)),
         );
       },
       child: Container(
@@ -29,35 +27,39 @@ class SongTile extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.max,
           children: [
             Text(
               song.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               song.artist,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _Pill(text: 'Tom: ${song.keyName}'),
-                _Pill(text: 'Categoría: ${song.category}'),
-              ],
+            Expanded(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _Pill(text: 'Tom: ${song.keyName}'),
+                    _Pill(text: 'Categoría: ${song.category}'),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -82,10 +84,10 @@ class _Pill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context)
-            .textTheme
-            .labelMedium
-            ?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

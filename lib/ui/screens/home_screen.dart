@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../models/song.dart';
 import '../../theme/app_colors.dart';
+import '../../providers/songs_provider.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/song_grid.dart';
 import '../widgets/stats_grid.dart';
@@ -18,7 +19,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final songs = _mockSongs
+    final songsProvider = context.watch<SongsProvider>();
+    final songs = songsProvider.songs
         .where(
           (s) =>
               searchQuery.isEmpty ||
@@ -26,6 +28,11 @@ class HomeScreen extends StatelessWidget {
               s.artist.toLowerCase().contains(searchQuery.toLowerCase()),
         )
         .toList(growable: false);
+
+    final totalSongs = songsProvider.songs.length;
+    final activeSongs = songsProvider.songs
+        .where((s) => s.active == null ? true : (s.active ?? false))
+        .length;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
@@ -42,23 +49,26 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const StatsGrid(
-                totalSongs: 0,
+              StatsGrid(
+                totalSongs: totalSongs,
                 totalCategories: 0,
-                activeSongs: 0,
-                loading: true,
+                activeSongs: activeSongs,
+                loading: songsProvider.loading && totalSongs == 0,
               ),
               const SizedBox(height: 28),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final narrow = constraints.maxWidth < 420;
+                  final title = Text(
                     'Últimas Agregadas',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(
                       context,
                     ).textTheme.titleLarge?.copyWith(color: Colors.white),
-                  ),
-                  TextButton(
+                  );
+
+                  final action = TextButton(
                     onPressed: onViewAllSongs,
                     child: Text(
                       'Ver todas →',
@@ -67,8 +77,23 @@ class HomeScreen extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                ],
+                  );
+
+                  if (narrow) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, const SizedBox(height: 4), action],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 12),
               const CategoryChips(
@@ -81,7 +106,26 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              SongGrid(songs: songs.take(12).toList(growable: false)),
+              if (songs.isEmpty && !songsProvider.loading)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSecondary,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  child: Text(
+                    'Sin canciones en cache. Conectate para sincronizar.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+              else
+                SongGrid(songs: songs.take(12).toList(growable: false)),
             ],
           ),
         ),
@@ -89,48 +133,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-const _mockSongs = <Song>[
-  Song(
-    id: '1',
-    title: 'Santo es el Señor',
-    artist: 'Ministerio',
-    keyName: 'G',
-    category: 'Misa',
-  ),
-  Song(
-    id: '2',
-    title: 'Pescador de Hombres',
-    artist: 'Cesáreo Gabaráin',
-    keyName: 'D',
-    category: 'Entrada',
-  ),
-  Song(
-    id: '3',
-    title: 'Alabaré',
-    artist: 'Tradicional',
-    keyName: 'A',
-    category: 'Alabanza',
-  ),
-  Song(
-    id: '4',
-    title: 'Cordero de Dios',
-    artist: 'Misa',
-    keyName: 'E',
-    category: 'Comunión',
-  ),
-  Song(
-    id: '5',
-    title: 'Ven, Espíritu Santo',
-    artist: 'Ministerio',
-    keyName: 'C',
-    category: 'Pentecostés',
-  ),
-  Song(
-    id: '6',
-    title: 'Nadie te ama como yo',
-    artist: 'Martín Valverde',
-    keyName: 'F',
-    category: 'Adoración',
-  ),
-];

@@ -31,7 +31,9 @@ class StatsGrid extends StatelessWidget {
           children: [
             _StatCard(
               label: 'Canciones Disponibles',
-              value: loading ? null : (activeSongs == 0 ? totalSongs : activeSongs),
+              value: loading
+                  ? null
+                  : (activeSongs == 0 ? totalSongs : activeSongs),
             ),
             _StatCard(
               label: 'Categorías',
@@ -62,13 +64,16 @@ class _StatCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            label,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: AppColors.textSecondary),
-            textAlign: TextAlign.center,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: 10),
           if (value == null)
@@ -81,12 +86,15 @@ class _StatCard extends StatelessWidget {
               ),
             )
           else
-            Text(
-              '$value',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: AppColors.accentMain,
-                    fontSize: 40,
-                  ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$value',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: AppColors.accentMain,
+                  fontSize: 40,
+                ),
+              ),
             ),
         ],
       ),

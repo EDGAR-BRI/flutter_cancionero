@@ -16,8 +16,8 @@ class SongGrid extends StatelessWidget {
         final crossAxisCount = width >= 1000
             ? 3
             : width >= 650
-                ? 2
-                : 1;
+            ? 2
+            : 1;
 
         return GridView.builder(
           shrinkWrap: true,
@@ -27,7 +27,7 @@ class SongGrid extends StatelessWidget {
             crossAxisCount: crossAxisCount,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 2.6,
+            mainAxisExtent: 140,
           ),
           itemBuilder: (context, index) => SongTile(song: songs[index]),
         );

@@ -1,23 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../models/song.dart';
 import '../../theme/app_colors.dart';
+import '../../providers/songs_provider.dart';
+import '../widgets/app_search_field.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/song_grid.dart';
 
 class SongsScreen extends StatelessWidget {
-  const SongsScreen({super.key, required this.searchQuery});
+  const SongsScreen({
+    super.key,
+    required this.searchQuery,
+    required this.showInlineSearch,
+    required this.onSearchSubmitted,
+  });
 
   final String searchQuery;
+  final bool showInlineSearch;
+  final ValueChanged<String> onSearchSubmitted;
 
   @override
   Widget build(BuildContext context) {
     final title = searchQuery.isEmpty
         ? 'Todas las canciones'
         : 'Resultados para: "$searchQuery"';
-    final songs = _mockSongs
+    final songsProvider = context.watch<SongsProvider>();
+    final songs = songsProvider.songs
         .where(
-          (s) => searchQuery.isEmpty ||
+          (s) =>
+              searchQuery.isEmpty ||
               s.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
               s.artist.toLowerCase().contains(searchQuery.toLowerCase()),
         )
@@ -31,11 +42,15 @@ class SongsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (showInlineSearch) ...[
+                AppSearchField(onSubmitted: onSearchSubmitted),
+                const SizedBox(height: 16),
+              ],
               Text(
                 title,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.accentMain,
-                    ),
+                  color: AppColors.accentMain,
+                ),
               ),
               const SizedBox(height: 16),
               const CategoryChips(
@@ -48,7 +63,33 @@ class SongsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              SongGrid(songs: songs),
+              if (songs.isEmpty && songsProvider.loading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (songs.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSecondary,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  child: Text(
+                    'Sin canciones disponibles. Si estás sin conexión, asegurate de haber sincronizado antes.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+              else
+                SongGrid(songs: songs),
             ],
           ),
         ),
@@ -56,48 +97,3 @@ class SongsScreen extends StatelessWidget {
     );
   }
 }
-
-const _mockSongs = <Song>[
-  Song(
-    id: '1',
-    title: 'Santo es el Señor',
-    artist: 'Ministerio',
-    keyName: 'G',
-    category: 'Misa',
-  ),
-  Song(
-    id: '2',
-    title: 'Pescador de Hombres',
-    artist: 'Cesáreo Gabaráin',
-    keyName: 'D',
-    category: 'Entrada',
-  ),
-  Song(
-    id: '3',
-    title: 'Alabaré',
-    artist: 'Tradicional',
-    keyName: 'A',
-    category: 'Alabanza',
-  ),
-  Song(
-    id: '4',
-    title: 'Cordero de Dios',
-    artist: 'Misa',
-    keyName: 'E',
-    category: 'Comunión',
-  ),
-  Song(
-    id: '5',
-    title: 'Ven, Espíritu Santo',
-    artist: 'Ministerio',
-    keyName: 'C',
-    category: 'Pentecostés',
-  ),
-  Song(
-    id: '6',
-    title: 'Nadie te ama como yo',
-    artist: 'Martín Valverde',
-    keyName: 'F',
-    category: 'Adoración',
-  ),
-];
