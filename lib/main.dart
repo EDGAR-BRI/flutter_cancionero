@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app_dependencies.dart';
+import 'config/app_config.dart';
 import 'data/local/cache_store.dart';
 import 'data/repositories/misas_repository.dart';
 import 'data/repositories/songs_repository.dart';
@@ -13,6 +15,11 @@ import 'ui/app_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CacheStore.initHive();
+
+  if (kDebugMode) {
+    debugPrint('API_BASE_URL=${AppConfig.apiBaseUrl}');
+  }
+
   runApp(MiCancioneroApp(dependencies: AppDependencies.production()));
 }
 

@@ -12,8 +12,16 @@ class ApiClient {
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final base = Uri.parse(AppConfig.apiBaseUrl);
+
+    final normalizedBasePath = base.path.endsWith('/')
+        ? base.path.substring(0, base.path.length - 1)
+        : base.path;
+
+    final normalizedEndpointPath = path.startsWith('/') ? path : '/$path';
+
     return base.replace(
-      path: '${base.path}${AppConfig.apiPrefix}$path',
+      path:
+          '$normalizedBasePath${AppConfig.apiPrefix}$normalizedEndpointPath',
       queryParameters: query,
     );
   }
@@ -23,9 +31,14 @@ class ApiClient {
     Map<String, String>? query,
   }) async {
     final uri = _uri(path, query);
-    final response = await _http
-        .get(uri, headers: const {'Accept': 'application/json'})
-        .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
+    late final http.Response response;
+    try {
+      response = await _http
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
+    } catch (e) {
+      throw ApiException(message: 'GET $uri failed: $e');
+    }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
@@ -44,9 +57,14 @@ class ApiClient {
     Map<String, String>? query,
   }) async {
     final uri = _uri(path, query);
-    final response = await _http
-        .get(uri, headers: const {'Accept': 'application/json'})
-        .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
+    late final http.Response response;
+    try {
+      response = await _http
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: AppConfig.requestTimeoutSeconds));
+    } catch (e) {
+      throw ApiException(message: 'GET $uri failed: $e');
+    }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(

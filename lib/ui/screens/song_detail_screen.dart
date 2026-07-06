@@ -81,24 +81,24 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
     final displayedContent = _getDisplayedContent(song, baseKey);
 
     return Scaffold(
-    appBar: AppBar(
-      titleSpacing: 16,
-      title: Text(
-        song.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(color: AppColors.textMain),
-      ),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Divider(
-          height: 1,
-          color: Colors.white.withValues(alpha: 0.10),
+      appBar: AppBar(
+        titleSpacing: 16,
+        title: Text(
+          song.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(color: AppColors.textMain),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            color: Colors.white.withValues(alpha: 0.10),
+          ),
         ),
       ),
-    ),
       floatingActionButton: _SongToolsFab(
         isOpen: _toolsOpen,
         showChords: _showChords,
@@ -107,22 +107,20 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
             _toolsOpen = !_toolsOpen;
           });
         },
-        onTransposeDown:
-            baseKey.isEmpty
-                ? null
-                : () {
-                    setState(() {
-                      _currentKey = Music.getTransposedKey(_currentKey, -1);
-                    });
-                  },
-        onTransposeUp:
-            baseKey.isEmpty
-                ? null
-                : () {
-                    setState(() {
-                      _currentKey = Music.getTransposedKey(_currentKey, 1);
-                    });
-                  },
+        onTransposeDown: baseKey.isEmpty
+            ? null
+            : () {
+                setState(() {
+                  _currentKey = Music.getTransposedKey(_currentKey, -1);
+                });
+              },
+        onTransposeUp: baseKey.isEmpty
+            ? null
+            : () {
+                setState(() {
+                  _currentKey = Music.getTransposedKey(_currentKey, 1);
+                });
+              },
         onToggleChords: () {
           setState(() {
             _showChords = !_showChords;
@@ -145,8 +143,9 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
                       _HeaderLyric(
                         title: song.title,
                         artist: song.artist,
-                        keyName:
-                            _currentKey.isEmpty ? song.keyName : _currentKey,
+                        keyName: _currentKey.isEmpty
+                            ? song.keyName
+                            : _currentKey,
                         category: song.category,
                       ),
                       const SizedBox(height: 16),
@@ -215,7 +214,8 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
       return _cachedDisplayedContent;
     }
 
-    final next = (raw.trim().isNotEmpty &&
+    final next =
+        (raw.trim().isNotEmpty &&
             baseKey.isNotEmpty &&
             current.isNotEmpty &&
             baseKey != current)
@@ -414,18 +414,18 @@ class _LyricsPanel extends StatelessWidget {
           if (error != null) ...[
             Text(
               'No se pudo sincronizar (mostrando cache si existe).',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 6),
             Text(
               error!,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             Align(
@@ -437,8 +437,7 @@ class _LyricsPanel extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-          ]
-          else if (loading) ...[
+          ] else if (loading) ...[
             Row(
               children: [
                 const SizedBox(
@@ -460,9 +459,9 @@ class _LyricsPanel extends StatelessWidget {
           if (!hasContent && !loading)
             Text(
               'Sin letra disponible para esta canción.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             )
           else if (hasContent)
             Container(
@@ -473,7 +472,10 @@ class _LyricsPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
-              child: ChordProRenderer(content: content!, showChords: showChords),
+              child: ChordProRenderer(
+                content: content!,
+                showChords: showChords,
+              ),
             ),
         ],
       ),
@@ -511,18 +513,18 @@ class _YouTubeCard extends StatelessWidget {
           if (value == null || value.isEmpty)
             Text(
               'Sin enlace.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             )
           else
             Text(
               value,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           const SizedBox(height: 10),
           Container(

@@ -20,7 +20,8 @@ class ChordProRenderer extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final line in lines) ChordProLine(line: line, showChords: showChords),
+        for (final line in lines)
+          ChordProLine(line: line, showChords: showChords),
         const SizedBox(height: 40),
       ],
     );
@@ -28,11 +29,7 @@ class ChordProRenderer extends StatelessWidget {
 }
 
 class ChordProLine extends StatelessWidget {
-  const ChordProLine({
-    super.key,
-    required this.line,
-    required this.showChords,
-  });
+  const ChordProLine({super.key, required this.line, required this.showChords});
 
   final String line;
   final bool showChords;
@@ -80,7 +77,8 @@ class ChordProLine extends StatelessWidget {
       );
     }
 
-    final lyricStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
+    final lyricStyle =
+        Theme.of(context).textTheme.bodyLarge?.copyWith(
           color: AppColors.textMain,
           fontSize: 18,
           height: showChords ? 3.1 : 1.45,
@@ -91,7 +89,8 @@ class ChordProLine extends StatelessWidget {
           height: showChords ? 3.1 : 1.45,
         );
 
-    final chordStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+    final chordStyle =
+        Theme.of(context).textTheme.bodySmall?.copyWith(
           color: AppColors.accentMain,
           fontWeight: FontWeight.w800,
           fontSize: 12,
@@ -121,7 +120,10 @@ class ChordProLine extends StatelessWidget {
         );
 
         return CustomPaint(
-          size: Size(constraints.maxWidth, painter.computeHeight(constraints.maxWidth)),
+          size: Size(
+            constraints.maxWidth,
+            painter.computeHeight(constraints.maxWidth),
+          ),
           painter: painter,
         );
       },
@@ -226,13 +228,13 @@ class _ChordProLinePainter extends CustomPainter {
       final dx = boxes.isNotEmpty
           ? boxes.first.left
           : lyricPainter
-              .getOffsetForCaret(TextPosition(offset: safeOffset), Rect.zero)
-              .dx;
+                .getOffsetForCaret(TextPosition(offset: safeOffset), Rect.zero)
+                .dx;
       final dy = boxes.isNotEmpty
           ? boxes.first.top
           : lyricPainter
-              .getOffsetForCaret(TextPosition(offset: safeOffset), Rect.zero)
-              .dy;
+                .getOffsetForCaret(TextPosition(offset: safeOffset), Rect.zero)
+                .dy;
 
       // Place chord above the lyric glyph box.
       final chordY = (dy - chordPainter.height - 2).clamp(0.0, size.height);
